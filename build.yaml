@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      freezed:
+        options:
+          # Configuración para freezed
+          generate_to_string: true
+          generate_copy_with: true
+          generate_equal: true

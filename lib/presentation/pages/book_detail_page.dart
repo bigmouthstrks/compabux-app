@@ -1,0 +1,370 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../providers/book_detail_provider.dart';
+import '../widgets/expandable_text.dart';
+
+class BookDetailPage extends ConsumerStatefulWidget {
+  final String bookId;
+
+  const BookDetailPage({
+    super.key,
+    required this.bookId,
+  });
+
+  @override
+  ConsumerState<BookDetailPage> createState() => _BookDetailPageState();
+}
+
+class _BookDetailPageState extends ConsumerState<BookDetailPage> {
+  String? selectedEditionId;
+
+  @override
+  Widget build(BuildContext context) {
+    final bookAsync = ref.watch(bookDetailProvider(widget.bookId));
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Detalles del Libro'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      ),
+      body: bookAsync.when(
+        data: (book) {
+          if (book.editions.isNotEmpty && selectedEditionId == null) {
+            selectedEditionId = book.editions.first.id;
+          }
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _BookHeader(book: book),
+                const SizedBox(height: 24),
+                _BookDescription(description: book.description),
+                const SizedBox(height: 24),
+                _EditionSelector(
+                  editions: book.editions,
+                  selectedEditionId: selectedEditionId,
+                  onEditionSelected: (editionId) {
+                    setState(() {
+                      selectedEditionId = editionId;
+                    });
+                  },
+                ),
+                const SizedBox(height: 24),
+                if (selectedEditionId != null)
+                  _OffersSection(editionId: selectedEditionId!),
+              ],
+            ),
+          );
+        },
+        loading: () => const Center(
+          child: CircularProgressIndicator(),
+        ),
+        error: (error, stack) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 64, color: Colors.red),
+              const SizedBox(height: 16),
+              Text('Error al cargar el libro'),
+              const SizedBox(height: 8),
+              Text(
+                error.toString(),
+                style: TextStyle(color: Colors.grey[600]),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BookHeader extends StatelessWidget {
+  final dynamic book;
+
+  const _BookHeader({required this.book});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: CachedNetworkImage(
+            imageUrl: book.coverUrl,
+            width: 120,
+            height: 180,
+            fit: BoxFit.cover,
+            placeholder: (context, url) => Container(
+              width: 120,
+              height: 180,
+              color: Colors.grey[300],
+              child: const Icon(
+                Icons.book,
+                size: 60,
+                color: Colors.grey,
+              ),
+            ),
+            errorWidget: (context, url, error) => Container(
+              width: 120,
+              height: 180,
+              color: Colors.grey[300],
+              child: const Icon(
+                Icons.broken_image,
+                size: 60,
+                color: Colors.grey,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                book.title,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                book.author,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: Colors.grey[600],
+                    ),
+              ),
+              const SizedBox(height: 12),
+              if (book.isbn.isNotEmpty) ...[
+                Text(
+                  'ISBN: ${book.isbn.first}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[500],
+                      ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BookDescription extends StatelessWidget {
+  final String description;
+
+  const _BookDescription({required this.description});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Descripción',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+        const SizedBox(height: 8),
+        ExpandableText(
+          text: description,
+          maxLines: 3,
+        ),
+      ],
+    );
+  }
+}
+
+class _EditionSelector extends StatelessWidget {
+  final List<dynamic> editions;
+  final String? selectedEditionId;
+  final Function(String) onEditionSelected;
+
+  const _EditionSelector({
+    required this.editions,
+    required this.selectedEditionId,
+    required this.onEditionSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (editions.length <= 1) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Ediciones disponibles',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: editions.map((edition) {
+            final isSelected = edition.id == selectedEditionId;
+            return FilterChip(
+              label: Text(edition.format),
+              selected: isSelected,
+              onSelected: (selected) {
+                if (selected) {
+                  onEditionSelected(edition.id);
+                }
+              },
+              selectedColor:
+                  Theme.of(context).colorScheme.primary.withOpacity(0.2),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+}
+
+class _OffersSection extends ConsumerWidget {
+  final String editionId;
+
+  const _OffersSection({required this.editionId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final offersAsync = ref.watch(offersProvider(editionId));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Ofertas disponibles',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+        const SizedBox(height: 16),
+        offersAsync.when(
+          data: (offers) {
+            if (offers.isEmpty) {
+              return const Center(
+                child: Text('No hay ofertas disponibles'),
+              );
+            }
+
+            // Ordenar por precio
+            final sortedOffers = [...offers];
+            sortedOffers.sort((a, b) => a.price.compareTo(b.price));
+
+            return ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: sortedOffers.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final offer = sortedOffers[index];
+                return _OfferCard(offer: offer);
+              },
+            );
+          },
+          loading: () => const Center(
+            child: CircularProgressIndicator(),
+          ),
+          error: (error, stack) => Center(
+            child: Text('Error al cargar ofertas: ${error.toString()}'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _OfferCard extends StatelessWidget {
+  final dynamic offer;
+
+  const _OfferCard({required this.offer});
+
+  @override
+  Widget build(BuildContext context) {
+    final currencyFormat = NumberFormat.currency(
+      locale: 'es_CL',
+      symbol: '\$',
+      decimalDigits: 0,
+    );
+
+    return Card(
+      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: offer.inStock ? Colors.green[200]! : Colors.grey[300]!,
+          width: 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    offer.storeName,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    currencyFormat.format(offer.price),
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          color: Colors.green[700],
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  if (!offer.inStock)
+                    Text(
+                      'Sin stock',
+                      style: TextStyle(
+                        color: Colors.red[600],
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            ElevatedButton(
+              onPressed:
+                  offer.inStock ? () => _launchUrl(offer.storeUrl) : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: const Text('Ir a tienda'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _launchUrl(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+}
