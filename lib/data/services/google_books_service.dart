@@ -66,6 +66,29 @@ class GoogleBooksService {
     }
   }
 
+  /// Busca libros de manera inteligente (detecta automáticamente si es ISBN o texto)
+  Future<GoogleBooksSearchResponse> searchBooksIntelligent(
+    String query, {
+    int maxResults = 20,
+  }) async {
+    // Detectar si la consulta es un ISBN
+    if (_isIsbn(query)) {
+      return await searchBooksByIsbn(query);
+    } else {
+      return await searchBooks(query, maxResults: maxResults);
+    }
+  }
+
+  /// Detecta si una cadena es un ISBN válido
+  bool _isIsbn(String query) {
+    // Limpiar la consulta (remover espacios, guiones, etc.)
+    final cleanQuery = query.replaceAll(RegExp(r'[-\s]'), '');
+
+    // Verificar si es un ISBN-10 (10 dígitos) o ISBN-13 (13 dígitos)
+    final isbnPattern = RegExp(r'^\d{10}$|^\d{13}$');
+    return isbnPattern.hasMatch(cleanQuery);
+  }
+
   Exception _handleDioException(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:

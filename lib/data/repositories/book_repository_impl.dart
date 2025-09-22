@@ -16,8 +16,9 @@ class BookRepositoryImpl implements BookRepository {
   @override
   Future<SearchResult> searchBooks(String query) async {
     try {
-      // Usar Google Books API para obtener metadatos de libros
-      final googleBooksResponse = await _googleBooksService.searchBooks(query);
+      // Usar búsqueda inteligente que detecta automáticamente ISBN vs texto
+      final googleBooksResponse =
+          await _googleBooksService.searchBooksIntelligent(query);
 
       // Filtrar libros válidos
       final validBooks =

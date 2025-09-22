@@ -45,7 +45,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             child: custom.SearchBar(
               controller: _searchController,
               onSearch: _performSearch,
-              hintText: 'Buscar libros por título o autor...',
+              hintText: 'Buscar libros por título, autor o ISBN...',
             ),
           ),
           Expanded(
@@ -204,7 +204,7 @@ class _WelcomeState extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '1. Escribe el título o autor del libro que buscas\n2. Presiona el botón de búsqueda\n3. Selecciona el libro para ver precios',
+                    '1. Escribe el título, autor o ISBN del libro\n2. Presiona el botón de búsqueda\n3. Selecciona el libro para ver precios',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.grey[700],
                         ),
