@@ -21,6 +21,13 @@ class BookCard extends StatelessWidget {
       decimalDigits: 0,
     );
 
+    // Función para formatear precio con símbolo al inicio
+    String formatPrice(int price) {
+      final formatted = currencyFormat.format(price);
+      // Remover el símbolo del final y ponerlo al inicio
+      return '\$${formatted.replaceAll('\$', '').replaceAll('.', '')}';
+    }
+
     // Obtener el mejor precio de las ediciones
     final bestPrice = _getBestPrice();
 
@@ -39,31 +46,10 @@ class BookCard extends StatelessWidget {
               // Portada del libro
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: CachedNetworkImage(
+                child: _BookImage(
                   imageUrl: book.coverUrl,
                   width: 80,
                   height: 120,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(
-                    width: 80,
-                    height: 120,
-                    color: Colors.grey[300],
-                    child: const Icon(
-                      Icons.book,
-                      size: 40,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  errorWidget: (context, url, error) => Container(
-                    width: 80,
-                    height: 120,
-                    color: Colors.grey[300],
-                    child: const Icon(
-                      Icons.broken_image,
-                      size: 40,
-                      color: Colors.grey,
-                    ),
-                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -102,7 +88,7 @@ class BookCard extends StatelessWidget {
                           border: Border.all(color: Colors.green[200]!),
                         ),
                         child: Text(
-                          'Desde ${currencyFormat.format(bestPrice)}',
+                          'Desde ${formatPrice(bestPrice)}',
                           style: TextStyle(
                             color: Colors.green[700],
                             fontWeight: FontWeight.bold,
@@ -129,5 +115,60 @@ class BookCard extends StatelessWidget {
     // Por simplicidad, retornamos null por ahora
     // En una implementación real, esto vendría de las ofertas
     return null;
+  }
+}
+
+class _BookImage extends StatelessWidget {
+  final String imageUrl;
+  final double width;
+  final double height;
+
+  const _BookImage({
+    required this.imageUrl,
+    required this.width,
+    required this.height,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      width: width,
+      height: height,
+      fit: BoxFit.cover,
+      placeholder: (context, url) => _buildPlaceholder(),
+      errorWidget: (context, url, error) => _buildErrorWidget(),
+      // Configuraciones adicionales para mejorar la carga
+      memCacheWidth: (width * 2).round(), // Cache de alta resolución
+      memCacheHeight: (height * 2).round(),
+      fadeInDuration: const Duration(milliseconds: 300),
+      fadeOutDuration: const Duration(milliseconds: 100),
+    );
+  }
+
+  Widget _buildPlaceholder() {
+    return Container(
+      width: width,
+      height: height,
+      color: Colors.grey[300],
+      child: const Icon(
+        Icons.book,
+        size: 40,
+        color: Colors.grey,
+      ),
+    );
+  }
+
+  Widget _buildErrorWidget() {
+    return Container(
+      width: width,
+      height: height,
+      color: Colors.grey[300],
+      child: const Icon(
+        Icons.broken_image,
+        size: 40,
+        color: Colors.grey,
+      ),
+    );
   }
 }

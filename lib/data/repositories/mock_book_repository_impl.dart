@@ -33,7 +33,8 @@ class MockBookRepositoryImpl implements BookRepository {
   }
 
   @override
-  Future<List<Offer>> getOffers(String editionId) async {
+  Future<List<Offer>> getOffers(String editionId,
+      {String? bookTitle, String? isbn}) async {
     try {
       final models = await _apiService.getOffers(editionId);
       return models.map((model) => _mapOfferModelToEntity(model)).toList();

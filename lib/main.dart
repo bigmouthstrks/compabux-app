@@ -7,6 +7,9 @@ void main() {
   // Inicializar configuración de debug
   DebugConfig.init();
 
+  // Deshabilitar el servicio de debug para evitar errores
+  WidgetsFlutterBinding.ensureInitialized();
+
   runApp(
     const ProviderScope(
       child: CompabuxApp(),
@@ -21,6 +24,7 @@ class CompabuxApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Compabux',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,

@@ -26,3 +26,13 @@ final offersProvider =
   final usecase = ref.watch(getOffersUsecaseProvider);
   return await usecase(editionId);
 });
+
+final offersWithTitleProvider = FutureProvider.family<List<Offer>,
+    ({String editionId, String bookTitle, String? isbn})>((ref, params) async {
+  final usecase = ref.watch(getOffersUsecaseProvider);
+  return await usecase(
+    params.editionId,
+    bookTitle: params.bookTitle,
+    isbn: params.isbn,
+  );
+});

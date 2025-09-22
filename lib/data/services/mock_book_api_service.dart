@@ -12,9 +12,11 @@ class MockBookApiService {
     await Future.delayed(Duration(milliseconds: 500 + _random.nextInt(1000)));
 
     final filteredBooks = MockData.mockBooks
-        .where((book) =>
-            book.title.toLowerCase().contains(query.toLowerCase()) ||
-            book.author.toLowerCase().contains(query.toLowerCase()))
+        .where(
+          (book) =>
+              book.title.toLowerCase().contains(query.toLowerCase()) ||
+              book.author.toLowerCase().contains(query.toLowerCase()),
+        )
         .toList();
 
     return SearchResponseModel(

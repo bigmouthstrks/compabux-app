@@ -3,7 +3,7 @@ import '../models/offer_model.dart';
 
 class MockData {
   static final List<BookModel> mockBooks = [
-    BookModel(
+    const BookModel(
       id: '1',
       title: 'Cien años de soledad',
       author: 'Gabriel García Márquez',
@@ -29,7 +29,7 @@ class MockData {
         ),
       ],
     ),
-    BookModel(
+    const BookModel(
       id: '2',
       title: '1984',
       author: 'George Orwell',
@@ -48,12 +48,12 @@ class MockData {
         ),
       ],
     ),
-    BookModel(
+    const BookModel(
       id: '3',
       title: 'El Quijote',
       author: 'Miguel de Cervantes',
       coverUrl:
-          'https://images-na.ssl-images-amazon.com/images/I/91r0Rz0j5+L.jpg',
+          'https://images.cdn1.buscalibre.com/fit-in/360x360/a6/18/a618be10eae5c2a608ec6e22e6917e29.jpg',
       description:
           'Las aventuras de Don Quijote de la Mancha y su fiel escudero Sancho Panza. Una obra fundamental de la literatura universal que combina humor, aventura y reflexión sobre la condición humana.',
       isbn: ['9788491051092', '9788420412146'],
@@ -67,7 +67,7 @@ class MockData {
         ),
       ],
     ),
-    BookModel(
+    const BookModel(
       id: '4',
       title: 'Crimen y Castigo',
       author: 'Fiódor Dostoyevski',
@@ -86,7 +86,7 @@ class MockData {
         ),
       ],
     ),
-    BookModel(
+    const BookModel(
       id: '5',
       title: 'Orgullo y Prejuicio',
       author: 'Jane Austen',
@@ -109,7 +109,7 @@ class MockData {
 
   static final Map<String, List<OfferModel>> mockOffers = {
     'ed1': [
-      OfferModel(
+      const OfferModel(
         id: 'offer1',
         storeName: 'Antártica',
         price: 12990,
@@ -117,7 +117,7 @@ class MockData {
         inStock: true,
         editionId: 'ed1',
       ),
-      OfferModel(
+      const OfferModel(
         id: 'offer2',
         storeName: 'BuscaLibre',
         price: 14200,
@@ -127,7 +127,7 @@ class MockData {
       ),
     ],
     'ed2': [
-      OfferModel(
+      const OfferModel(
         id: 'offer3',
         storeName: 'Antártica',
         price: 18990,
@@ -136,7 +136,7 @@ class MockData {
         inStock: true,
         editionId: 'ed2',
       ),
-      OfferModel(
+      const OfferModel(
         id: 'offer4',
         storeName: 'BuscaLibre',
         price: 19500,
@@ -147,7 +147,7 @@ class MockData {
       ),
     ],
     'ed3': [
-      OfferModel(
+      const OfferModel(
         id: 'offer5',
         storeName: 'Antártica',
         price: 8900,
@@ -155,7 +155,7 @@ class MockData {
         inStock: true,
         editionId: 'ed3',
       ),
-      OfferModel(
+      const OfferModel(
         id: 'offer6',
         storeName: 'BuscaLibre',
         price: 9500,
@@ -165,7 +165,7 @@ class MockData {
       ),
     ],
     'ed4': [
-      OfferModel(
+      const OfferModel(
         id: 'offer7',
         storeName: 'Antártica',
         price: 15990,
@@ -173,7 +173,7 @@ class MockData {
         inStock: true,
         editionId: 'ed4',
       ),
-      OfferModel(
+      const OfferModel(
         id: 'offer8',
         storeName: 'BuscaLibre',
         price: 16500,
@@ -183,7 +183,7 @@ class MockData {
       ),
     ],
     'ed5': [
-      OfferModel(
+      const OfferModel(
         id: 'offer9',
         storeName: 'Antártica',
         price: 11990,
@@ -191,7 +191,7 @@ class MockData {
         inStock: true,
         editionId: 'ed5',
       ),
-      OfferModel(
+      const OfferModel(
         id: 'offer10',
         storeName: 'BuscaLibre',
         price: 12500,
@@ -201,7 +201,7 @@ class MockData {
       ),
     ],
     'ed6': [
-      OfferModel(
+      const OfferModel(
         id: 'offer11',
         storeName: 'Antártica',
         price: 10990,
@@ -209,7 +209,7 @@ class MockData {
         inStock: true,
         editionId: 'ed6',
       ),
-      OfferModel(
+      const OfferModel(
         id: 'offer12',
         storeName: 'BuscaLibre',
         price: 11500,
