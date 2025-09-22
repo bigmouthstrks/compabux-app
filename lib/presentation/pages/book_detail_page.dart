@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/foundation.dart';
 import '../../domain/entities/book.dart';
 import '../providers/book_detail_provider.dart';
 import '../widgets/expandable_text.dart';
@@ -23,6 +24,17 @@ class BookDetailPage extends ConsumerStatefulWidget {
 class _BookDetailPageState extends ConsumerState<BookDetailPage> {
   String? selectedEditionId;
 
+  /// Navegación hacia atrás que funciona en web y móvil
+  void _goBack() {
+    if (kIsWeb) {
+      // En web, usar go_router para navegar a la ruta de búsqueda
+      context.go('/');
+    } else {
+      // En móvil, usar pop normal
+      context.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bookAsync = ref.watch(bookDetailProvider(widget.bookId));
@@ -33,7 +45,7 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: _goBack,
         ),
       ),
       body: bookAsync.when(

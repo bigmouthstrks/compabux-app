@@ -75,6 +75,17 @@ class BookCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 4),
+                    // Mostrar editorial de la primera edición
+                    if (book.editions.isNotEmpty && book.editions.first.publisher.isNotEmpty)
+                      Text(
+                        book.editions.first.publisher,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Colors.grey[500],
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     const SizedBox(height: 8),
                     if (bestPrice != null)
                       Container(
