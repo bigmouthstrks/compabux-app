@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Google Books Images</title>
+</head>
+<body>
+    <h1>Test de imágenes de Google Books</h1>
+    
+    <h2>Imagen HTTP original:</h2>
+    <img src="http://books.google.com/books/content?id=4RENAQAAMAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api" 
+         alt="Harry Potter HTTP" 
+         style="width: 200px; height: 300px; border: 1px solid #ccc;">
+    
+    <h2>Imagen HTTPS convertida:</h2>
+    <img src="https://books.google.com/books/content?id=4RENAQAAMAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api" 
+         alt="Harry Potter HTTPS" 
+         style="width: 200px; height: 300px; border: 1px solid #ccc;">
+    
+    <h2>Imagen placeholder:</h2>
+    <img src="https://via.placeholder.com/200x300/cccccc/666666?text=Sin+Portada" 
+         alt="Placeholder" 
+         style="width: 200px; height: 300px; border: 1px solid #ccc;">
+    
+    <script>
+        // Log cuando las imágenes se cargan o fallan
+        document.querySelectorAll('img').forEach((img, index) => {
+            img.onload = () => console.log(`Imagen ${index + 1} cargada exitosamente: ${img.src}`);
+            img.onerror = () => console.error(`Error cargando imagen ${index + 1}: ${img.src}`);
+        });
+    </script>
+</body>
+</html>

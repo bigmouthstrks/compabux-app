@@ -239,26 +239,19 @@ class GoogleBooksVolumeInfo {
 
   /// Limpia y optimiza URLs de imágenes de Google Books
   String _cleanGoogleBooksImageUrl(String url) {
-    // Si es una URL de Google Books, optimizarla
+    // Si es una URL de Google Books, usar proxy para evitar CORS
     if (url.contains('books.google.com')) {
-      // Remover parámetros problemáticos y agregar parámetros optimizados
-      final uri = Uri.parse(url);
-      final cleanUrl = Uri(
-        scheme: uri.scheme,
-        host: uri.host,
-        path: uri.path,
-        queryParameters: {
-          'printsec': 'frontcover',
-          'img': '1',
-          'zoom': '1',
-          'edge': 'curl',
-          'source': 'gbs_api',
-        },
-      );
-      return cleanUrl.toString();
+      return _getProxyImageUrl(url);
     }
 
     return url;
+  }
+
+  /// Obtiene una URL de imagen a través de un proxy para evitar CORS
+  String _getProxyImageUrl(String originalUrl) {
+    // Usar un servicio de proxy de imágenes público
+    final encodedUrl = Uri.encodeComponent(originalUrl);
+    return 'https://images.weserv.nl/?url=$encodedUrl&w=300&h=400&fit=cover';
   }
 }
 

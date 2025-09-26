@@ -31,6 +31,7 @@ dependencies:
   cupertino_icons: ^1.0.2
   intl: ^0.18.1
   url_launcher: ^6.2.2
+  google_fonts: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -49,11 +50,3 @@ flutter:
   # Configuración para evitar problemas de debug
   assets:
     - assets/images/
-
-  # Configuración de fonts (opcional)
-  # fonts:
-  #   - family: Roboto
-  #     fonts:
-  #       - asset: fonts/Roboto-Regular.ttf
-  #       - asset: fonts/Roboto-Bold.ttf
-  #         weight: 700

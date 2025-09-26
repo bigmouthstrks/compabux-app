@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/book.dart';
 import '../providers/book_detail_provider.dart';
 import '../widgets/expandable_text.dart';
+import '../widgets/safe_network_image.dart';
 
 class BookDetailPage extends ConsumerStatefulWidget {
   final String bookId;
@@ -42,7 +41,7 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detalles del Libro'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: _goBack,
@@ -142,7 +141,7 @@ class _BookHeader extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: _BookImage(
+          child: SafeNetworkImage(
             imageUrl: book.coverUrl,
             width: 120,
             height: 180,
@@ -413,17 +412,14 @@ class _OfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormat = NumberFormat.currency(
-      locale: 'es_CL',
-      symbol: '\$',
-      decimalDigits: 0,
-    );
-
-    // Función para formatear precio con símbolo al inicio
+    // Función para formatear precio con formato chileno
     String formatPrice(int price) {
-      final formatted = currencyFormat.format(price);
-      // Remover el símbolo del final y ponerlo al inicio
-      return '\$${formatted.replaceAll('\$', '').replaceAll('.', '')}';
+      // Formatear con separadores de miles en formato chileno
+      final formatted = price.toString().replaceAllMapped(
+            RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+            (Match match) => '${match[1]}.',
+          );
+      return '\$$formatted';
     }
 
     return Card(
@@ -452,10 +448,11 @@ class _OfferCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     formatPrice(offer.price),
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: Colors.green[700],
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: const TextStyle(
+                      color: Color(0xFF43A047), // Verde secundario
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                    ),
                   ),
                   if (!offer.inStock)
                     Text(
@@ -527,61 +524,6 @@ class _OfferCard extends StatelessWidget {
       SnackBar(
         content: Text(message),
         backgroundColor: Colors.red,
-      ),
-    );
-  }
-}
-
-class _BookImage extends StatelessWidget {
-  final String imageUrl;
-  final double width;
-  final double height;
-
-  const _BookImage({
-    required this.imageUrl,
-    required this.width,
-    required this.height,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return CachedNetworkImage(
-      imageUrl: imageUrl,
-      width: width,
-      height: height,
-      fit: BoxFit.cover,
-      placeholder: (context, url) => _buildPlaceholder(),
-      errorWidget: (context, url, error) => _buildErrorWidget(),
-      // Configuraciones adicionales para mejorar la carga
-      memCacheWidth: (width * 2).round(), // Cache de alta resolución
-      memCacheHeight: (height * 2).round(),
-      fadeInDuration: const Duration(milliseconds: 300),
-      fadeOutDuration: const Duration(milliseconds: 100),
-    );
-  }
-
-  Widget _buildPlaceholder() {
-    return Container(
-      width: width,
-      height: height,
-      color: Colors.grey[300],
-      child: const Icon(
-        Icons.book,
-        size: 60,
-        color: Colors.grey,
-      ),
-    );
-  }
-
-  Widget _buildErrorWidget() {
-    return Container(
-      width: width,
-      height: height,
-      color: Colors.grey[300],
-      child: const Icon(
-        Icons.broken_image,
-        size: 60,
-        color: Colors.grey,
       ),
     );
   }

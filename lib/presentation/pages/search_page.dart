@@ -36,7 +36,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Compabux'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Theme.of(context).colorScheme.primary,
       ),
       body: Column(
         children: [
@@ -163,51 +163,58 @@ class _WelcomeState extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               '¡Bienvenido a Compabux!',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1E88E5), // Azul primario
+                fontSize: 28,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             Text(
               'Encuentra los mejores precios de libros en las principales librerías de Chile.',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey[600],
-                  ),
+              style: const TextStyle(
+                color: Color(0xFF616161), // Texto secundario
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                color: const Color(0xFF1E88E5)
+                    .withOpacity(0.1), // Azul primario con opacidad
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+                  color: const Color(0xFF1E88E5).withOpacity(0.3),
                 ),
               ),
               child: Column(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.search,
                     size: 32,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: Color(0xFF1E88E5), // Azul primario
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  const Text(
                     'Cómo empezar:',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1E88E5), // Azul primario
+                      fontSize: 18,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  const Text(
                     '1. Escribe el título, autor o ISBN del libro\n2. Presiona el botón de búsqueda\n3. Selecciona el libro para ver precios',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey[700],
-                        ),
+                    style: TextStyle(
+                      color: Color(0xFF616161), // Texto secundario
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],

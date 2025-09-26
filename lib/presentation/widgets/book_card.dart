@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:intl/intl.dart';
 import '../../domain/entities/book.dart';
+import 'safe_network_image.dart';
 
 class BookCard extends StatelessWidget {
   final Book book;
@@ -15,17 +14,14 @@ class BookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormat = NumberFormat.currency(
-      locale: 'es_CL',
-      symbol: '\$',
-      decimalDigits: 0,
-    );
-
-    // Función para formatear precio con símbolo al inicio
+    // Función para formatear precio con formato chileno
     String formatPrice(int price) {
-      final formatted = currencyFormat.format(price);
-      // Remover el símbolo del final y ponerlo al inicio
-      return '\$${formatted.replaceAll('\$', '').replaceAll('.', '')}';
+      // Formatear con separadores de miles en formato chileno
+      final formatted = price.toString().replaceAllMapped(
+            RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+            (Match match) => '${match[1]}.',
+          );
+      return '\$$formatted';
     }
 
     // Obtener el mejor precio de las ediciones
@@ -46,7 +42,7 @@ class BookCard extends StatelessWidget {
               // Portada del libro
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: _BookImage(
+                child: SafeNetworkImage(
                   imageUrl: book.coverUrl,
                   width: 80,
                   height: 120,
@@ -77,7 +73,8 @@ class BookCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     // Mostrar editorial de la primera edición
-                    if (book.editions.isNotEmpty && book.editions.first.publisher.isNotEmpty)
+                    if (book.editions.isNotEmpty &&
+                        book.editions.first.publisher.isNotEmpty)
                       Text(
                         book.editions.first.publisher,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -94,15 +91,16 @@ class BookCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.green[50],
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.green[200]!),
+                          color: const Color(0xFFE8F5E8), // Verde claro
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                              color: const Color(0xFF43A047).withOpacity(0.3)),
                         ),
                         child: Text(
                           'Desde ${formatPrice(bestPrice)}',
-                          style: TextStyle(
-                            color: Colors.green[700],
-                            fontWeight: FontWeight.bold,
+                          style: const TextStyle(
+                            color: Color(0xFF43A047), // Verde secundario
+                            fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
                         ),
@@ -126,60 +124,5 @@ class BookCard extends StatelessWidget {
     // Por simplicidad, retornamos null por ahora
     // En una implementación real, esto vendría de las ofertas
     return null;
-  }
-}
-
-class _BookImage extends StatelessWidget {
-  final String imageUrl;
-  final double width;
-  final double height;
-
-  const _BookImage({
-    required this.imageUrl,
-    required this.width,
-    required this.height,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return CachedNetworkImage(
-      imageUrl: imageUrl,
-      width: width,
-      height: height,
-      fit: BoxFit.cover,
-      placeholder: (context, url) => _buildPlaceholder(),
-      errorWidget: (context, url, error) => _buildErrorWidget(),
-      // Configuraciones adicionales para mejorar la carga
-      memCacheWidth: (width * 2).round(), // Cache de alta resolución
-      memCacheHeight: (height * 2).round(),
-      fadeInDuration: const Duration(milliseconds: 300),
-      fadeOutDuration: const Duration(milliseconds: 100),
-    );
-  }
-
-  Widget _buildPlaceholder() {
-    return Container(
-      width: width,
-      height: height,
-      color: Colors.grey[300],
-      child: const Icon(
-        Icons.book,
-        size: 40,
-        color: Colors.grey,
-      ),
-    );
-  }
-
-  Widget _buildErrorWidget() {
-    return Container(
-      width: width,
-      height: height,
-      color: Colors.grey[300],
-      child: const Icon(
-        Icons.broken_image,
-        size: 40,
-        color: Colors.grey,
-      ),
-    );
   }
 }

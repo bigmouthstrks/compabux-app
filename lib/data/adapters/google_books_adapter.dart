@@ -26,6 +26,8 @@ class GoogleBooksAdapter {
 
     final imageUrl = _getBestImageUrl(volumeInfo);
     print('🖼️ Imagen URL para ${volumeInfo.title}: $imageUrl');
+    print('🖼️ ImageLinks disponibles: ${volumeInfo.imageLinks?.toJson()}');
+    print('🖼️ bestImageUrl: ${volumeInfo.bestImageUrl}');
 
     return BookModel(
       id: googleBook.id,
@@ -113,16 +115,23 @@ class GoogleBooksAdapter {
     try {
       final uri = Uri.parse(url);
 
-      // Si es de Google Books, simplificar la URL
+      // Si es de Google Books, usar un proxy para evitar CORS
       if (uri.host.contains('books.google.com')) {
-        // Usar una URL más simple y confiable
-        return 'https://books.google.com/books/publisher/content/images/frontcover/${uri.pathSegments.last}?fife=w400-h600&source=gbs_api';
+        // Usar un proxy de imágenes para evitar problemas de CORS en Flutter web
+        return _getProxyImageUrl(url);
       }
 
       return url;
     } catch (e) {
       return url;
     }
+  }
+
+  /// Obtiene una URL de imagen a través de un proxy para evitar CORS
+  static String _getProxyImageUrl(String originalUrl) {
+    // Usar un servicio de proxy de imágenes público
+    final encodedUrl = Uri.encodeComponent(originalUrl);
+    return 'https://images.weserv.nl/?url=$encodedUrl&w=300&h=400&fit=cover';
   }
 
   /// Valida si una URL de imagen es válida
@@ -140,6 +149,7 @@ class GoogleBooksAdapter {
 
   /// Obtiene una URL de portada por defecto si no hay imagen disponible
   static String _getDefaultCoverUrl() {
+    // Usar un placeholder simple que siempre funciona
     return 'https://via.placeholder.com/300x400/cccccc/666666?text=Sin+Portada';
   }
 
